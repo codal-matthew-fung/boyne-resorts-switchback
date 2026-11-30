@@ -42,11 +42,13 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 export const Default: Story = {
   args: {
+    cardImage: 'https://picsum.photos/400/300',
     cardHeading: "Family Adventure Bundle",
     cardSubcopy: "The SkyPark Family Bundle - full adult admission plus 20% off junior tickets.",
-    ticketTier: "Adult",
+    priceLabel: "Adult",
     price: 48,
     buttonText: "Book now",
+    buttonHref: '#',
     buttonTextSecondary: "Learn more"
   }
 }
