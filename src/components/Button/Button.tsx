@@ -61,7 +61,8 @@ const OutlineMap: Record<ButtonColor, Record<Tone, string>> = {
   },
   destructive: {
     Default: "border-button-destructive text-button-destructive hover:bg-default-surface-subtle",
-    Inverse: "border-button-inverse-destructive text-inverse-primary hover:bg-inverse-surface-subtle",
+    Inverse:
+      "border-button-inverse-destructive text-inverse-primary hover:bg-inverse-surface-subtle",
   },
 };
 
@@ -101,9 +102,17 @@ export function Button(props: ButtonProps) {
   const className = `${baseStyles} ${variantStyles} ${SizeMap[size]}`;
 
   if (props.href !== undefined) {
-    const { href, children, onClick, target, rel, className: extraClass, ...linkProps } = rest as Omit<ButtonAsLink, keyof ButtonOwnProps>;
+    const {
+      href,
+      children,
+      onClick,
+      target,
+      rel,
+      className: extraClass,
+      ...linkProps
+    } = rest as Omit<ButtonAsLink, keyof ButtonOwnProps>;
     const isDisabled = isLoading;
-    const safeRel = target === "_blank" ? rel ?? "noopener noreferrer" : rel;
+    const safeRel = target === "_blank" ? (rel ?? "noopener noreferrer") : rel;
 
     return (
       <Link
@@ -127,7 +136,13 @@ export function Button(props: ButtonProps) {
     );
   }
 
-  const { children, disabled, type = "button", className: extraClass, ...buttonProps } = rest as Omit<ButtonAsButton, keyof ButtonOwnProps>;
+  const {
+    children,
+    disabled,
+    type = "button",
+    className: extraClass,
+    ...buttonProps
+  } = rest as Omit<ButtonAsButton, keyof ButtonOwnProps>;
 
   return (
     <button

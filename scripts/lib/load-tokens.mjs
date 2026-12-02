@@ -14,7 +14,7 @@ async function readTokenFile(kind, name) {
   } catch (error) {
     if (error.code === "ENOENT") {
       throw new Error(
-        `No ${kind.slice(0, -1)} token file found for "${name}" (expected ${filePath}).`
+        `No ${kind.slice(0, -1)} token file found for "${name}" (expected ${filePath}).`,
       );
     }
     throw error;

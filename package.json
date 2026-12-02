@@ -11,8 +11,14 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
+    "typecheck": "tsc --noEmit",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
     "test": "vitest run",
     "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
+    "test:e2e": "playwright test",
+    "check": "npm run lint && npm run format:check && npm run typecheck && npm test",
     "prestorybook": "npm run build-theme-storybook",
     "storybook": "storybook dev -p 6006",
     "prebuild-storybook": "npm run build-theme-storybook",
@@ -20,8 +26,12 @@
     "prepare": "husky"
   },
   "lint-staged": {
-    "*.{js,jsx,ts,tsx}": [
-      "eslint --fix"
+    "*.{js,jsx,ts,tsx,mjs}": [
+      "eslint --fix",
+      "prettier --write"
+    ],
+    "*.{json,css,md,yml,yaml}": [
+      "prettier --write"
     ]
   },
   "dependencies": {
@@ -31,7 +41,9 @@
     "react-dom": "19.3.1"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@chromatic-com/storybook": "latest",
+    "@playwright/test": "^1.65.2",
     "@storybook/addon-a11y": "^10.6.9",
     "@storybook/addon-docs": "^10.6.9",
     "@storybook/addon-mcp": "^10.6.9",
@@ -44,12 +56,14 @@
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
     "@vitejs/plugin-react": "^6.3.0",
+    "@vitest/coverage-v8": "^5.1.2",
     "eslint": "^9.39.5",
     "eslint-config-next": "16.4.6",
     "eslint-plugin-storybook": "^10.6.9",
     "husky": "^9.1.7",
     "jsdom": "^31.0.1",
     "lint-staged": "^17.6.2",
+    "prettier": "^3.10.1",
     "storybook": "^10.6.9",
     "tailwindcss": "^4.3.5",
     "typescript": "5.9.3",
@@ -58,5 +72,8 @@
   "overrides": {
     "react": "19.3.1",
     "react-dom": "19.3.1"
+  },
+  "engines": {
+    "node": ">=22.0.0 <23.0.0"
   }
 }

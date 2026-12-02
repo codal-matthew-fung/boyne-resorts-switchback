@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
+import { Suspense } from "react";
+import { SessionHeader } from "@/components/Header";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -19,11 +21,15 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html
-      lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
-    >
-      <body className="min-h-full flex flex-col">{children}</body>
+    <html lang="en" className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
+      <head></head>
+      <body className="min-h-full flex flex-col">
+        {/* The login cookie is read per request, so the header streams in after the shell. */}
+        <Suspense fallback={null}>
+          <SessionHeader />
+        </Suspense>
+        <main className="flex flex-1 flex-col">{children}</main>
+      </body>
     </html>
   );
 }

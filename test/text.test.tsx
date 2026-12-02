@@ -15,7 +15,7 @@ describe("Text", () => {
     render(
       <Text variant="heading-h1" as="span">
         Title
-      </Text>
+      </Text>,
     );
 
     expect(screen.getByText("Title").tagName).toBe("SPAN");
@@ -25,7 +25,7 @@ describe("Text", () => {
     render(
       <Text variant="button-md" uppercase className="text-foreground" data-testid="cta">
         Book now
-      </Text>
+      </Text>,
     );
 
     const element = screen.getByTestId("cta");

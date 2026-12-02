@@ -21,17 +21,17 @@ const OUTPUT_PATH = path.resolve(
   "src",
   "styles",
   "generated",
-  "theme.storybook.css"
+  "theme.storybook.css",
 );
 
 async function main() {
   const [brandNames, themeNames] = await Promise.all([listBrandNames(), listThemeNames()]);
 
   const brands = await Promise.all(
-    brandNames.map(async (name) => ({ name, tokens: await readBrandTokens(name) }))
+    brandNames.map(async (name) => ({ name, tokens: await readBrandTokens(name) })),
   );
   const themes = await Promise.all(
-    themeNames.map(async (name) => ({ name, tokens: await readThemeTokens(name) }))
+    themeNames.map(async (name) => ({ name, tokens: await readThemeTokens(name) })),
   );
 
   const css = generateStorybookThemeCss({
@@ -46,7 +46,7 @@ async function main() {
 
   console.log(
     `[build-theme-storybook] wrote ${path.relative(process.cwd(), OUTPUT_PATH)} ` +
-      `(brands=${brandNames.join(",")}; themes=${themeNames.join(",")})`
+      `(brands=${brandNames.join(",")}; themes=${themeNames.join(",")})`,
   );
 }
 
