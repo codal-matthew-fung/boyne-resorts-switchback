@@ -15,5 +15,11 @@ export default defineConfig({
     globals: true,
     // Playwright specs run under `npm run test:e2e`, not Vitest.
     exclude: [...configDefaults.exclude, "e2e/**"],
+    coverage: {
+      provider: "v8",
+      reporter: ["text", "html"],
+      include: ["src/**/*.{ts,tsx}", "scripts/lib/**/*.mjs"],
+      exclude: ["**/*.stories.tsx", "**/index.ts"],
+    },
   },
 });

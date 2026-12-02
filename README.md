@@ -65,6 +65,8 @@ time Storybook builds. You also need to add its name to the lists at the top of
 
 ## Getting started
 
+Use Node 22 (the version in `.nvmrc`, which matches the Boyne storefront). With nvm, run `nvm use`.
+
 Install the dependencies, then start the app or Storybook:
 
 ```bash
@@ -87,6 +89,11 @@ npm run test              # run the unit tests once
 npm run test:watch        # run the unit tests and re-run them when files change
 npm run test:e2e          # run the browser tests with Playwright
 npm run lint              # check the code for problems
+npm run typecheck         # check the types with tsc
+npm run format            # format every file with Prettier
+npm run format:check      # fail if any file is not formatted
+npm run test:coverage     # run the unit tests and report coverage
+npm run check             # lint, format check, typecheck and unit tests (one command for CI)
 ```
 
 ## End-to-end tests
@@ -111,6 +118,8 @@ npx playwright show-report          # open the HTML report from the last run
 
 Notes for writing tests:
 
+- `e2e/accessibility.spec.ts` runs axe against each page for WCAG 2.2 AA. It catches only part of the
+  guidelines, so it does not replace a manual audit. Add each new page to it.
 - Find things the way a user does: `getByRole`, then `getByLabel`, then `getByText`. We never
   use `getByTestId` and do not add `data-testid` attributes. If an element cannot be found
   by role, label or text, fix the markup so people using assistive tech can find it too.
@@ -119,7 +128,7 @@ Notes for writing tests:
 - The tests start their own server. Locally, one already running on port 3100 is reused and
   can be out of date, so stop it if results look wrong.
 - `npm run test` (Vitest) does not run these. Playwright specs only run through `test:e2e`.
-- The Husky pre-commit hook runs lint-staged, the Vitest tests, then these browser tests. A
+- The Husky pre-commit hook runs lint-staged, the type check, the Vitest tests, then these browser tests. A
   failing test stops the commit, so run `npx playwright install chromium` once or the hook
   will fail on a missing browser.
 
