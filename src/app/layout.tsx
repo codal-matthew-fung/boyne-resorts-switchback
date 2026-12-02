@@ -21,12 +21,8 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html
-      lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
-    >
-      <head>
-      </head>
+    <html lang="en" className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
+      <head></head>
       <body className="min-h-full flex flex-col">
         {/* The login cookie is read per request, so the header streams in after the shell. */}
         <Suspense fallback={null}>

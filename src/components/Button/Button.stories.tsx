@@ -12,7 +12,9 @@ const Stage = (props: ButtonAsButton) => {
             {color} {props.variant ?? "solid"}
           </Button>
         ))}
-        <Button {...props} disabled>Disabled</Button>
+        <Button {...props} disabled>
+          Disabled
+        </Button>
       </div>
       <div className="bg-inverse-surface-subtle p-margin-lg flex flex-col gap-component-md items-start">
         {COLORS.map((color) => (
@@ -20,7 +22,9 @@ const Stage = (props: ButtonAsButton) => {
             {color} {props.variant ?? "solid"}
           </Button>
         ))}
-        <Button {...props} inverse disabled>Disabled</Button>
+        <Button {...props} inverse disabled>
+          Disabled
+        </Button>
       </div>
     </div>
   );

@@ -15,10 +15,7 @@ type LoginResponse = {
   tenantId: string | null;
 };
 
-export async function loginAction(
-  _previous: LoginState,
-  formData: FormData,
-): Promise<LoginState> {
+export async function loginAction(_previous: LoginState, formData: FormData): Promise<LoginState> {
   const email = String(formData.get("email") ?? "").trim();
   const password = String(formData.get("password") ?? "");
   if (!email || !password) {

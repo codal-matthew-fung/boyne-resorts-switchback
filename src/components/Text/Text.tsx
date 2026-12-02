@@ -11,9 +11,21 @@ const VARIANT_CONFIG = {
   "heading-h4": { role: "heading", tag: "h4", className: "font-heading text-heading-h4" },
   "heading-h5": { role: "heading", tag: "h5", className: "font-heading text-heading-h5" },
   "heading-h6": { role: "heading", tag: "h6", className: "font-heading text-heading-h6" },
-  "subheading-lg": { role: "subheading", tag: "p", className: "font-subheading text-subheading-lg" },
-  "subheading-md": { role: "subheading", tag: "p", className: "font-subheading text-subheading-md" },
-  "subheading-sm": { role: "subheading", tag: "p", className: "font-subheading text-subheading-sm" },
+  "subheading-lg": {
+    role: "subheading",
+    tag: "p",
+    className: "font-subheading text-subheading-lg",
+  },
+  "subheading-md": {
+    role: "subheading",
+    tag: "p",
+    className: "font-subheading text-subheading-md",
+  },
+  "subheading-sm": {
+    role: "subheading",
+    tag: "p",
+    className: "font-subheading text-subheading-sm",
+  },
   "body-lg": { role: "body", tag: "p", className: "font-body text-body-lg" },
   "body-md": { role: "body", tag: "p", className: "font-body text-body-md" },
   "body-sm": { role: "body", tag: "p", className: "font-body text-body-sm" },
@@ -27,15 +39,27 @@ const VARIANT_CONFIG = {
   "button-md": { role: "button", tag: "span", className: "font-button text-button-md" },
   "button-sm": { role: "button", tag: "span", className: "font-button text-button-sm" },
   "button-xs": { role: "button", tag: "span", className: "font-button text-button-xs" },
-  "navigation-md": { role: "navigation", tag: "span", className: "font-navigation text-navigation-md" },
-  "navigation-sm": { role: "navigation", tag: "span", className: "font-navigation text-navigation-sm" },
+  "navigation-md": {
+    role: "navigation",
+    tag: "span",
+    className: "font-navigation text-navigation-md",
+  },
+  "navigation-sm": {
+    role: "navigation",
+    tag: "span",
+    className: "font-navigation text-navigation-sm",
+  },
   "badge-lg": { role: "badge", tag: "span", className: "font-badge text-badge-lg" },
   "badge-md": { role: "badge", tag: "span", className: "font-badge text-badge-md" },
   "badge-sm": { role: "badge", tag: "span", className: "font-badge text-badge-sm" },
   "badge-xs": { role: "badge", tag: "span", className: "font-badge text-badge-xs" },
   "eyebrow-lg": { role: "eyebrow", tag: "p", className: "font-eyebrow text-eyebrow-lg" },
   "eyebrow-md": { role: "eyebrow", tag: "p", className: "font-eyebrow text-eyebrow-md" },
-  "form-label-sm": { role: "form-label", tag: "label", className: "font-form-label text-form-label-sm" },
+  "form-label-sm": {
+    role: "form-label",
+    tag: "label",
+    className: "font-form-label text-form-label-sm",
+  },
 } as const satisfies Record<string, { role: string; tag: ElementType; className: string }>;
 
 export type TextVariant = keyof typeof VARIANT_CONFIG;

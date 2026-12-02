@@ -19,9 +19,43 @@ const SECTION_TO_NAMESPACE = {
 // produce via `@source inline(...)`, so every token-derived class name works
 // whether a developer writes it literally or builds it dynamically.
 const UTILITY_PREFIXES_BY_NAMESPACE = {
-  color: ["bg", "text", "border", "ring", "outline", "divide", "decoration", "accent", "caret", "fill", "stroke"],
+  color: [
+    "bg",
+    "text",
+    "border",
+    "ring",
+    "outline",
+    "divide",
+    "decoration",
+    "accent",
+    "caret",
+    "fill",
+    "stroke",
+  ],
   radius: ["rounded"],
-  spacing: ["p", "px", "py", "pt", "pr", "pb", "pl", "m", "mx", "my", "mt", "mr", "mb", "ml", "gap", "gap-x", "gap-y", "space-x", "space-y", "w", "h"],
+  spacing: [
+    "p",
+    "px",
+    "py",
+    "pt",
+    "pr",
+    "pb",
+    "pl",
+    "m",
+    "mx",
+    "my",
+    "mt",
+    "mr",
+    "mb",
+    "ml",
+    "gap",
+    "gap-x",
+    "gap-y",
+    "space-x",
+    "space-y",
+    "w",
+    "h",
+  ],
   font: ["font"],
   "font-weight": ["font"],
   text: ["text"],
@@ -163,7 +197,7 @@ export function generateStorybookThemeCss({ brands, themes, defaultBrand, defaul
   const themeDeclarations = unionVariables
     .map(
       ({ namespace, suffix }) =>
-        `  --${namespace}-${suffix}: var(--${PREFIX}-${namespace}-${suffix});`
+        `  --${namespace}-${suffix}: var(--${PREFIX}-${namespace}-${suffix});`,
     )
     .join("\n");
 
@@ -173,7 +207,7 @@ export function generateStorybookThemeCss({ brands, themes, defaultBrand, defaul
     .flatMap(({ name: brand }) =>
       orderedThemes.map(({ name: theme }) => {
         const own = new Map(
-          comboVariables.get(`${brand}::${theme}`).map((v) => [variableKey(v), v.value])
+          comboVariables.get(`${brand}::${theme}`).map((v) => [variableKey(v), v.value]),
         );
         const declarations = unionVariables
           .map(({ namespace, suffix }) => {
@@ -183,7 +217,7 @@ export function generateStorybookThemeCss({ brands, themes, defaultBrand, defaul
           })
           .join("\n");
         return `[data-brand="${brand}"][data-theme="${theme}"] {\n${declarations}\n}`;
-      })
+      }),
     )
     .join("\n\n");
 
@@ -240,7 +274,7 @@ export function generateThemeCss({ brand, theme, brandTokens, themeTokens }) {
   const themeDeclarations = variables
     .map(
       ({ namespace, suffix }) =>
-        `  --${namespace}-${suffix}: var(--${PREFIX}-${namespace}-${suffix});`
+        `  --${namespace}-${suffix}: var(--${PREFIX}-${namespace}-${suffix});`,
     )
     .join("\n");
 

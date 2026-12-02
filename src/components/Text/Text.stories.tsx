@@ -40,14 +40,7 @@ const VARIANT_GROUPS: { label: string; variants: TextVariant[] }[] = [
   { label: "Display", variants: ["display-lg"] },
   {
     label: "Headings",
-    variants: [
-      "heading-h1",
-      "heading-h2",
-      "heading-h3",
-      "heading-h4",
-      "heading-h5",
-      "heading-h6",
-    ],
+    variants: ["heading-h1", "heading-h2", "heading-h3", "heading-h4", "heading-h5", "heading-h6"],
   },
   {
     label: "Subheadings",

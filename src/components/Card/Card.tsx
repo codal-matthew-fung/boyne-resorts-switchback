@@ -1,8 +1,8 @@
-import type { ComponentPropsWithoutRef, ElementType } from 'react';
-import { Text } from '@/components/Text';
-import { Divider } from '@/components/Divider';
-import { Button } from '@/components/Button';
-import Image from 'next/image';
+import type { ComponentPropsWithoutRef, ElementType } from "react";
+import { Text } from "@/components/Text";
+import { Divider } from "@/components/Divider";
+import { Button } from "@/components/Button";
+import Image from "next/image";
 
 type CardOwnProps<T extends ElementType> = {
   as?: T;
@@ -34,28 +34,22 @@ export const Card = (cardProps: CardProps) => {
     buttonText,
     buttonHref,
     buttonTextSecondary,
-    buttonSecondaryHref
+    buttonSecondaryHref,
   } = cardProps;
-  const Tag = as ?? 'div';
-  const Container = as == 'span' ? 'span' : 'div';
+  const Tag = as ?? "div";
+  const Container = as == "span" ? "span" : "div";
   const isInverse = inverse;
   const cardColor = isInverse
-    ? 'bg-inverse-surface-raised border-inverse-subtle/40'
-    : 'bg-default-surface-raised border-border-subtle/40';
-  const textColor = isInverse ? 'text-inverse-primary' : 'text-default-primary';
+    ? "bg-inverse-surface-raised border-inverse-subtle/40"
+    : "bg-default-surface-raised border-border-subtle/40";
+  const textColor = isInverse ? "text-inverse-primary" : "text-default-primary";
   const hasPrimary = Boolean(buttonText?.trim());
   const hasSecondary = Boolean(buttonTextSecondary?.trim());
   return (
     <Tag className={`${cardColor} grid grid-cols-1 grid-rows-2 border`}>
       <Container className="relative">
         {cardImage && (
-          <Image
-            src={cardImage}
-            alt=""
-            fill
-            objectFit="cover"
-            className="aspect-4/3"
-          />
+          <Image src={cardImage} alt="" fill objectFit="cover" className="aspect-4/3" />
         )}
       </Container>
       <Container className="p-component-lg gap-component-lg flex flex-col items-start justify-start">
@@ -67,7 +61,7 @@ export const Card = (cardProps: CardProps) => {
             {cardSubcopy}
           </Text>
         </Container>
-        <Divider type="Subtle" color={isInverse ? 'Inverse' : 'Default'} />
+        <Divider type="Subtle" color={isInverse ? "Inverse" : "Default"} />
         <Container className="flex flex-col gap-2">
           <Text variant="body-sm" as="p" className={textColor}>
             {priceLabel}
@@ -89,13 +83,7 @@ export const Card = (cardProps: CardProps) => {
             </Button>
           )}
           {hasPrimary && (
-            <Button
-              href={buttonHref}
-              variant="solid"
-              color="primary"
-              inverse={isInverse}
-              size="lg"
-            >
+            <Button href={buttonHref} variant="solid" color="primary" inverse={isInverse} size="lg">
               {buttonText}
             </Button>
           )}

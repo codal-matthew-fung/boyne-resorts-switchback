@@ -3,7 +3,6 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import themeCss from "@/styles/generated/theme.css?raw";
 import { ColorGrid, buildGroups } from "./ColorGrid";
 
-
 const meta = {
   title: "Foundations/Color Grid",
   component: ColorGrid,

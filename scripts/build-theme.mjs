@@ -16,7 +16,7 @@ const OUTPUT_PATH = path.resolve(
   "src",
   "styles",
   "generated",
-  "theme.css"
+  "theme.css",
 );
 
 async function main() {
@@ -42,7 +42,9 @@ async function main() {
   await mkdir(path.dirname(OUTPUT_PATH), { recursive: true });
   await writeFile(OUTPUT_PATH, css, "utf-8");
 
-  console.log(`[build-theme] wrote ${path.relative(process.cwd(), OUTPUT_PATH)} (brand="${brand}", theme="${theme}")`);
+  console.log(
+    `[build-theme] wrote ${path.relative(process.cwd(), OUTPUT_PATH)} (brand="${brand}", theme="${theme}")`,
+  );
 }
 
 main().catch((error) => {
