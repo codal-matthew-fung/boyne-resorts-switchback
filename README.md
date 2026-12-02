@@ -85,8 +85,43 @@ npm run build-storybook   # build the Storybook theme, then create a static Stor
 npm run build-theme-storybook  # rebuild only the Storybook theme stylesheet
 npm run test              # run the unit tests once
 npm run test:watch        # run the unit tests and re-run them when files change
+npm run test:e2e          # run the browser tests with Playwright
 npm run lint              # check the code for problems
 ```
+
+## End-to-end tests
+
+Browser tests live in `e2e/` and use [Playwright](https://playwright.dev). They open the
+production build in a real browser and check what a visitor sees.
+
+One time setup, to download the browser:
+
+```bash
+npx playwright install chromium
+```
+
+Then run them:
+
+```bash
+npm run test:e2e                    # build, serve on port 3100, run every test
+npx playwright test header          # only specs whose file name matches
+npx playwright test --ui            # pick and watch tests in the Playwright UI
+npx playwright show-report          # open the HTML report from the last run
+```
+
+Notes for writing tests:
+
+- Find things the way a user does: `getByRole`, then `getByLabel`, then `getByText`. We never
+  use `getByTestId` and do not add `data-testid` attributes. If an element cannot be found
+  by role, label or text, fix the markup so people using assistive tech can find it too.
+- To test as a logged in visitor, call `signIn(context)` from `e2e/helpers/session.ts`. It
+  sets the login cookie, so the test does not need the API or Axess.
+- The tests start their own server. Locally, one already running on port 3100 is reused and
+  can be out of date, so stop it if results look wrong.
+- `npm run test` (Vitest) does not run these. Playwright specs only run through `test:e2e`.
+- The Husky pre-commit hook runs lint-staged, the Vitest tests, then these browser tests. A
+  failing test stops the commit, so run `npx playwright install chromium` once or the hook
+  will fail on a missing browser.
 
 Example of choosing a brand and theme for a single run:
 

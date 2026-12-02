@@ -1,36 +1,58 @@
 import { expect, test } from "@playwright/test";
+import { signIn } from "./helpers/session";
 
-// The header depends on the login cookie. These tests set that cookie directly, so they
-// do not need the API or Axess running.
+// The header changes with the login cookie. These tests set that cookie directly through
+// `signIn`, so they do not need the API or Axess running.
+//
+// Locators find things the way a user does, by role and accessible name. We never use
+// `getByTestId`. If an element cannot be found by role, label or text, fix the markup.
 
-const SESSION_COOKIE = { name: "access_token", value: "e2e-test-token", domain: "localhost", path: "/" };
+test.describe("header, logged out", () => {
+  test("offers Log in and hides account actions", async ({ page }) => {
+    await page.goto("/");
 
-test("logged out header offers Log in", async ({ page }) => {
-  await page.goto("/");
-
-  await expect(page.getByTestId("site-header")).toHaveAttribute("data-logged-in", "false");
-  await expect(page.getByTestId("header-login")).toBeVisible();
-  await expect(page.getByTestId("header-logout")).toHaveCount(0);
+    await expect(page.getByRole("link", { name: "Log in" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "My account" })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Log out" })).toHaveCount(0);
+  });
 });
 
-test("logged in header offers My account and Log out", async ({ context, page }) => {
-  await context.addCookies([SESSION_COOKIE]);
-  await page.goto("/");
+test.describe("header, logged in", () => {
+  test.beforeEach(async ({ context }) => {
+    await signIn(context);
+  });
 
-  await expect(page.getByTestId("site-header")).toHaveAttribute("data-logged-in", "true");
-  await expect(page.getByTestId("header-account")).toBeVisible();
-  await expect(page.getByTestId("header-logout")).toBeVisible();
-  await expect(page.getByTestId("header-login")).toHaveCount(0);
+  test("offers My account and Log out, and hides Log in", async ({ page }) => {
+    await page.goto("/");
+
+    await expect(page.getByRole("link", { name: "My account" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Log out" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Log in" })).toHaveCount(0);
+  });
+
+  test("My account opens the account page", async ({ page }) => {
+    await page.goto("/");
+
+    await page.getByRole("link", { name: "My account" }).click();
+
+    await expect(page).toHaveURL(/\/account$/);
+    await expect(page.getByRole("heading", { level: 1, name: "My Account" })).toBeVisible();
+  });
+
+  test("Log out clears the session and returns to the homepage", async ({ context, page }) => {
+    await page.goto("/");
+
+    await page.getByRole("button", { name: "Log out" }).click();
+
+    await expect(page).toHaveURL(/\/$/);
+    await expect(page.getByRole("link", { name: "Log in" })).toBeVisible();
+    expect((await context.cookies()).map((cookie) => cookie.name)).not.toContain("access_token");
+  });
 });
 
-test("log out clears the session and returns to the homepage", async ({ context, page }) => {
-  await context.addCookies([SESSION_COOKIE]);
-  await page.goto("/");
+test("account page sends a logged out visitor to the login form", async ({ page }) => {
+  await page.goto("/account");
 
-  await page.getByTestId("header-logout").click();
-
-  await expect(page).toHaveURL(/\/$/);
-  await expect(page.getByTestId("header-login")).toBeVisible();
-  const cookies = await context.cookies();
-  expect(cookies.find((cookie) => cookie.name === "access_token")).toBeUndefined();
+  await expect(page).toHaveURL(/\/login$/);
+  await expect(page.getByRole("heading", { level: 1, name: "Log in" })).toBeVisible();
 });

@@ -19,6 +19,8 @@ export default defineConfig({
   webServer: {
     command: `npm run build && npm run start -- -p ${PORT}`,
     url: baseURL,
+    // Locally, a server already on this port is reused to save the build. It may be stale, so
+    // stop it if tests disagree with the code. CI always builds and starts fresh.
     reuseExistingServer: !process.env.CI,
     timeout: 300_000,
   },

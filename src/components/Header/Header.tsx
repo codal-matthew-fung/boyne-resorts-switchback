@@ -23,7 +23,7 @@ export type HeaderProps = {
 
 export function Header({ loggedIn }: HeaderProps) {
   return (
-    <header className="flex w-full flex-col" data-testid="site-header" data-logged-in={loggedIn}>
+    <header className="flex w-full flex-col">
       <div className="flex items-center justify-between gap-component-xl bg-inverse-surface-main px-component-xl py-component-md">
         <div className="flex items-center gap-component-xl">
           <Text variant="badge-md" as="span" className="text-inverse-primary">
@@ -36,17 +36,17 @@ export function Header({ loggedIn }: HeaderProps) {
         <div className="flex items-center gap-component-xl">
           {loggedIn ? (
             <>
-              <Button href="/account" variant="outline" color="primary" inverse size="sm" data-testid="header-account">
+              <Button href="/account" variant="outline" color="primary" inverse size="sm">
                 My account
               </Button>
               <form action={logoutAction}>
-                <Button type="submit" variant="outline" color="primary" inverse size="sm" data-testid="header-logout">
+                <Button type="submit" variant="outline" color="primary" inverse size="sm">
                   Log out
                 </Button>
               </form>
             </>
           ) : (
-            <Button href="/login" variant="outline" color="primary" inverse size="sm" data-testid="header-login">
+            <Button href="/login" variant="outline" color="primary" inverse size="sm">
               Log in
             </Button>
           )}
