@@ -13,6 +13,7 @@
     "lint": "eslint",
     "test": "vitest run",
     "test:watch": "vitest",
+    "test:e2e": "playwright test",
     "prestorybook": "npm run build-theme-storybook",
     "storybook": "storybook dev -p 6006",
     "prebuild-storybook": "npm run build-theme-storybook",
@@ -32,6 +33,7 @@
   },
   "devDependencies": {
     "@chromatic-com/storybook": "latest",
+    "@playwright/test": "^1.65.2",
     "@storybook/addon-a11y": "^10.6.9",
     "@storybook/addon-docs": "^10.6.9",
     "@storybook/addon-mcp": "^10.6.9",
