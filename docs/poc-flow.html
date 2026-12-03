@@ -743,6 +743,15 @@
               <code>/switchback-assets</code>, so neither app loads the other's code.
             </p>
           </div>
+          <div class="seam">
+            <h3>Rollout and rollback</h3>
+            <p class="q">"How do we switch over, and back if needed?"</p>
+            <p>
+              A hand-off toggle at the edge, set per environment. Off is today: Buy links go to
+              Aspenware and <code>/account</code> goes to the existing <code>/myaccount</code>. On
+              sends them to the new storefront. Rolling back is flipping it off.
+            </p>
+          </div>
         </div>
       </section>
 
@@ -855,6 +864,15 @@
           how: "The edge answers retired hostnames with a permanent redirect (301), mapping Aspenware product paths to the new ones.",
           n: ["browser", "edge"],
           e: ["browser-edge"],
+        },
+        {
+          title: "Flip the hand-off off",
+          who: "Edge",
+          cls: "edge",
+          see: "Buy and cart links go to Aspenware again, and My Account opens the existing /myaccount pages. The rest of the site is unchanged.",
+          how: "The hand-off toggle is set per environment at the edge. Off is today's behaviour and the rollback state; on sends /shop and /account to the new storefront. Rolling back is one switch, with no code or content change.",
+          n: ["browser", "edge", "brochure"],
+          e: ["browser-edge", "edge-brochure"],
         },
       ];
 

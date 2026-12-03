@@ -54,6 +54,7 @@ The ribbon shows which state is active. Details are in `poc-proxy/README.md`.
 7. **Click a brochure menu link** (for example "Plan Your Visit" > Parking). You are back on the brochure site and still signed in.
 8. **Turn on the ribbon (Shift+R)** and repeat a couple of clicks. "Two systems the whole time; the customer never sees the seam."
 9. **Old links.** Open `http://shop.localhost:8080/l/skylift-tickets/p/family-bundle`. It redirects to `/shop/family-bundle`.
+10. **Flip the hand-off off.** Restart with `HANDOFF=aspenware npm run poc`. Buy links go to Aspenware again and My Account opens `/myaccount`. "Rolling back is one switch per environment, with no code or content change."
 
 Say up front: moving between the two apps is a full page load. Inside each app, navigation is instant.
 
