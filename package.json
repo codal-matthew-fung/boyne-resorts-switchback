@@ -5,8 +5,7 @@
   "scripts": {
     "build-theme": "node scripts/build-theme.mjs",
     "build-theme-storybook": "node scripts/build-theme-storybook.mjs",
-    "predev": "npm run build-theme",
-    "dev": "next dev",
+    "dev": "npm run build-theme && next dev",
     "prebuild": "npm run build-theme",
     "build": "next build",
     "start": "next start",
