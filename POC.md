@@ -16,6 +16,9 @@ FigJam board: one `site.com`, fed by Auth0 (Boyne), Sanity and the ecommerce pla
 | What happens to links in Sanity that point at Aspenware? | They become relative `/shop/...` links. The POC rewrites them on the fly to preview that content change, without editing Sanity.         |
 | What about old `shop.` and `account.` links?             | Permanent redirects (301) to `/shop/...` and `/account/...`, with Aspenware product paths mapped to the matching product.                |
 
+A visual walkthrough of the flow (routing diagram, demo steps and seams) is in
+[`docs/poc-flow.html`](docs/poc-flow.html). Open it in a browser alongside the demo.
+
 ## Run it
 
 1. Start the brochure site from its own repo on `http://localhost:3000` (Gatlinburg, `RESORT=ga`).

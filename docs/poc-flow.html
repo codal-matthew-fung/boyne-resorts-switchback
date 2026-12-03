@@ -1,0 +1,911 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Gatlinburg One-Domain Flow</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap"
+    />
+    <style>
+      /* Layout: one reading column; a live routing diagram sits beside a step list that drives it. */
+      :root {
+        --bg: #f9f9f9;
+        --surface: #ffffff;
+        --heading: #0b111f;
+        --body: #393c45;
+        --muted: #6b6e78;
+        --line: #dcdce3;
+        --accent: #3416f5;
+        --accent-soft: #eceafe;
+        --app-fill: #eceafe;
+        --brochure-fill: #eeeff2;
+        --dim: 0.28;
+        --font-sans: "DM Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+        --font-mono: "DM Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root:not([data-theme="light"]) {
+          --bg: #0b111f;
+          --surface: #131a2b;
+          --heading: #ffffff;
+          --body: #f9f9f9;
+          --muted: #a3a7b5;
+          --line: #2a3247;
+          --accent: #d7d5fd;
+          --accent-soft: #232a4a;
+          --app-fill: #232a4a;
+          --brochure-fill: #1a2133;
+          color-scheme: dark;
+        }
+      }
+      :root[data-theme="dark"] {
+        --bg: #0b111f;
+        --surface: #131a2b;
+        --heading: #ffffff;
+        --body: #f9f9f9;
+        --muted: #a3a7b5;
+        --line: #2a3247;
+        --accent: #d7d5fd;
+        --accent-soft: #232a4a;
+        --app-fill: #232a4a;
+        --brochure-fill: #1a2133;
+        color-scheme: dark;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        background: var(--bg);
+        color: var(--body);
+        font-family: var(--font-sans);
+        font-size: 16px;
+        line-height: 1.55;
+        padding-left: max(16px, env(safe-area-inset-left, 0px));
+        padding-right: max(16px, env(safe-area-inset-right, 0px));
+        padding-block: 40px 64px;
+      }
+      .wrap {
+        max-width: 1080px;
+        margin: 0 auto;
+        display: flex;
+        flex-direction: column;
+        gap: 56px;
+      }
+      h1,
+      h2,
+      h3 {
+        color: var(--heading);
+        text-wrap: balance;
+        margin: 0;
+        line-height: 1.2;
+      }
+      h1 {
+        font-size: clamp(2rem, 4.5vw, 2.9rem);
+        font-weight: 700;
+        letter-spacing: -0.02em;
+      }
+      h2 {
+        font-size: 1.5rem;
+        font-weight: 700;
+        letter-spacing: -0.01em;
+      }
+      h3 {
+        font-size: 1.05rem;
+        font-weight: 700;
+      }
+      p {
+        margin: 0;
+        max-width: 65ch;
+      }
+      a {
+        color: var(--accent);
+      }
+      .crumb,
+      .tag,
+      code,
+      .mono {
+        font-family: var(--font-mono);
+      }
+      .crumb {
+        font-size: 0.8rem;
+        color: var(--muted);
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+      }
+      code {
+        font-size: 0.86em;
+        background: var(--accent-soft);
+        color: var(--heading);
+        padding: 0.1em 0.35em;
+        border-radius: 4px;
+      }
+      section {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+      }
+      .lede {
+        font-size: 1.15rem;
+      }
+      header.top {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+
+      /* Current vs future */
+      .states {
+        display: grid;
+        grid-template-columns: 1fr auto 1fr;
+        gap: 20px;
+        align-items: stretch;
+      }
+      .state {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 20px;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        min-width: 0;
+      }
+      .state .hosts {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      .host {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+        font-family: var(--font-mono);
+        font-size: 0.85rem;
+        padding: 8px 10px;
+        border-radius: 6px;
+        background: var(--brochure-fill);
+        color: var(--heading);
+      }
+      .host span:last-child {
+        color: var(--muted);
+      }
+      .host.new {
+        background: var(--app-fill);
+      }
+      .arrow {
+        align-self: center;
+        font-family: var(--font-mono);
+        color: var(--accent);
+        font-size: 1.4rem;
+      }
+      @media (max-width: 760px) {
+        .states {
+          grid-template-columns: 1fr;
+        }
+        .arrow {
+          transform: rotate(90deg);
+          justify-self: center;
+        }
+      }
+
+      /* Diagram + steps */
+      .flow {
+        display: grid;
+        grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+        gap: 24px;
+        align-items: start;
+      }
+      @media (max-width: 900px) {
+        .flow {
+          grid-template-columns: 1fr;
+        }
+      }
+      .diagram {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 12px;
+        position: sticky;
+        top: calc(env(safe-area-inset-top, 0px) + 12px);
+      }
+      @media (max-width: 900px) {
+        .diagram {
+          position: static;
+        }
+      }
+      .diagram .scroll {
+        overflow-x: auto;
+      }
+      svg {
+        display: block;
+        width: 100%;
+        min-width: 560px;
+        height: auto;
+        font-family: var(--font-sans);
+      }
+      svg .box rect {
+        fill: var(--surface);
+        stroke: var(--line);
+        stroke-width: 1.5;
+      }
+      svg .box.brochure rect {
+        fill: var(--brochure-fill);
+      }
+      svg .box.app rect {
+        fill: var(--app-fill);
+      }
+      svg .box.edge rect {
+        stroke-dasharray: 6 4;
+        stroke: var(--accent);
+      }
+      svg .t {
+        fill: var(--heading);
+        font-weight: 700;
+        font-size: 14px;
+      }
+      svg .s {
+        fill: var(--muted);
+        font-size: 11px;
+        font-family: var(--font-mono);
+      }
+      svg .edgeline {
+        stroke: var(--muted);
+        stroke-width: 1.6;
+        fill: none;
+      }
+      svg .node,
+      svg .edgeline {
+        transition:
+          opacity 200ms ease,
+          stroke 200ms ease;
+      }
+      svg.focused .node:not(.on),
+      svg.focused .edgeline:not(.on) {
+        opacity: var(--dim);
+      }
+      svg .edgeline.on {
+        stroke: var(--accent);
+        stroke-width: 2.6;
+      }
+      svg .node.on rect {
+        stroke: var(--accent);
+        stroke-width: 2.2;
+      }
+      svg marker path {
+        fill: var(--muted);
+      }
+      svg .edgeline.on {
+        marker-end: url(#arrowOn);
+      }
+      svg #arrowOn path {
+        fill: var(--accent);
+      }
+      .legend {
+        display: flex;
+        gap: 16px;
+        flex-wrap: wrap;
+        padding: 10px 6px 2px;
+        font-size: 0.82rem;
+        color: var(--muted);
+      }
+      .legend span {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .sw {
+        width: 14px;
+        height: 14px;
+        border-radius: 3px;
+        border: 1px solid var(--line);
+        display: inline-block;
+      }
+      .sw.b {
+        background: var(--brochure-fill);
+      }
+      .sw.a {
+        background: var(--app-fill);
+      }
+      .sw.e {
+        border: 1.5px dashed var(--accent);
+      }
+
+      .steps {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      .step button {
+        width: 100%;
+        text-align: left;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 12px 14px;
+        color: var(--body);
+        font: inherit;
+        cursor: pointer;
+        display: grid;
+        grid-template-columns: 28px 1fr;
+        gap: 4px 10px;
+      }
+      .step button:hover {
+        border-color: var(--accent);
+      }
+      .step button:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+      }
+      .step button[aria-pressed="true"] {
+        border-color: var(--accent);
+        box-shadow: inset 3px 0 0 var(--accent);
+      }
+      .num {
+        font-family: var(--font-mono);
+        color: var(--accent);
+        font-weight: 500;
+        grid-row: span 3;
+        padding-top: 1px;
+      }
+      .step .title {
+        color: var(--heading);
+        font-weight: 700;
+      }
+      .step .detail {
+        font-size: 0.9rem;
+        display: none;
+      }
+      .step button[aria-pressed="true"] .detail {
+        display: block;
+      }
+      .tag {
+        justify-self: start;
+        font-size: 0.72rem;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        padding: 2px 8px;
+        border-radius: 999px;
+        background: var(--brochure-fill);
+        color: var(--heading);
+      }
+      .tag.app {
+        background: var(--app-fill);
+      }
+      .tag.edge {
+        background: transparent;
+        border: 1px dashed var(--accent);
+      }
+      .controls {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      .controls button {
+        font: inherit;
+        font-size: 0.85rem;
+        border: 1px solid var(--line);
+        background: var(--surface);
+        color: var(--heading);
+        border-radius: 6px;
+        padding: 6px 12px;
+        cursor: pointer;
+      }
+      .controls button:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+      }
+
+      /* Seams */
+      .seams {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: 16px;
+      }
+      .seam {
+        border-top: 2px solid var(--heading);
+        padding-top: 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        min-width: 0;
+      }
+      .seam p {
+        font-size: 0.93rem;
+      }
+      .seam .q {
+        color: var(--muted);
+        font-size: 0.88rem;
+        font-style: italic;
+      }
+
+      /* Table */
+      .tablewrap {
+        overflow-x: auto;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        background: var(--surface);
+      }
+      table {
+        border-collapse: collapse;
+        width: 100%;
+        min-width: 620px;
+        font-size: 0.93rem;
+      }
+      th,
+      td {
+        text-align: left;
+        padding: 12px 16px;
+        border-bottom: 1px solid var(--line);
+        vertical-align: top;
+      }
+      th {
+        color: var(--heading);
+        font-size: 0.78rem;
+        font-family: var(--font-mono);
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        font-weight: 500;
+      }
+      tr:last-child td {
+        border-bottom: 0;
+      }
+      td:first-child {
+        color: var(--heading);
+        font-weight: 500;
+      }
+
+      .out {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 10px 24px;
+        padding: 0;
+        margin: 0;
+        list-style: none;
+      }
+      .out li {
+        padding-left: 16px;
+        position: relative;
+        font-size: 0.93rem;
+      }
+      .out li::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        top: 0.6em;
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--muted);
+      }
+      footer {
+        font-size: 0.85rem;
+        color: var(--muted);
+        border-top: 1px solid var(--line);
+        padding-top: 16px;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        svg .node,
+        svg .edgeline {
+          transition: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="top">
+        <div class="crumb">Project Switchback · Legacy integration POC</div>
+        <p class="lede">
+          How the existing Gatlinburg brochure site and the new Account + Ecomm front end share
+          <code>gatlinburgskypark.com</code>, so a customer moves from reading about the SkyLift to
+          buying a ticket to checking their account without noticing they crossed between two
+          systems.
+        </p>
+      </header>
+
+      <section aria-label="Current and future state">
+        <p>
+          Today a customer bounces between three front ends on three hostnames. After R1 there is
+          one hostname, and the edge decides which app answers each page.
+        </p>
+        <div class="states">
+          <div class="state">
+            <h3>Current state</h3>
+            <div class="hosts">
+              <div class="host"><span>site.com</span><span>Brochure · Sanity</span></div>
+              <div class="host"><span>shop.site.com</span><span>Ecom · Aspenware</span></div>
+              <div class="host"><span>account.site.com</span><span>Account · Auth0 (AW)</span></div>
+            </div>
+          </div>
+          <div class="arrow" aria-hidden="true">→</div>
+          <div class="state">
+            <h3>Future state (what the POC shows)</h3>
+            <div class="hosts">
+              <div class="host"><span>site.com/*</span><span>Brochure · Sanity</span></div>
+              <div class="host new"><span>site.com/shop/*</span><span>New app · Axess</span></div>
+              <div class="host new">
+                <span>site.com/account/*</span><span>New app · Auth0 (Boyne)</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section aria-labelledby="h-flow">
+        <h2 id="h-flow">Walk the demo</h2>
+        <p>Pick a step to see which system answers it. The order follows the live demo.</p>
+        <div class="flow">
+          <div class="diagram">
+            <div class="scroll">
+              <svg id="map" viewBox="0 0 900 400" role="img" aria-labelledby="map-title map-desc">
+                <title id="map-title">Routing diagram</title>
+                <desc id="map-desc">
+                  The customer's browser talks to one edge router. Paths under /shop and /account go
+                  to the new Account and Ecomm front end; everything else goes to the brochure site.
+                  Sanity feeds both apps, Auth0 provides one session to both, and the ecommerce
+                  platform feeds the new app.
+                </desc>
+                <defs>
+                  <marker
+                    id="arrow"
+                    viewBox="0 0 10 10"
+                    refX="9"
+                    refY="5"
+                    markerWidth="7"
+                    markerHeight="7"
+                    orient="auto-start-reverse"
+                  >
+                    <path d="M0,0 L10,5 L0,10 z" />
+                  </marker>
+                  <marker
+                    id="arrowOn"
+                    viewBox="0 0 10 10"
+                    refX="9"
+                    refY="5"
+                    markerWidth="7"
+                    markerHeight="7"
+                    orient="auto-start-reverse"
+                  >
+                    <path d="M0,0 L10,5 L0,10 z" />
+                  </marker>
+                </defs>
+
+                <path
+                  class="edgeline"
+                  data-e="browser-edge"
+                  d="M190 200 H258"
+                  marker-end="url(#arrow)"
+                />
+                <path
+                  class="edgeline"
+                  data-e="edge-brochure"
+                  d="M460 170 C500 170 500 95 538 95"
+                  marker-end="url(#arrow)"
+                />
+                <path
+                  class="edgeline"
+                  data-e="edge-app"
+                  d="M460 230 C500 230 500 305 538 305"
+                  marker-end="url(#arrow)"
+                />
+                <path
+                  class="edgeline"
+                  data-e="sanity-brochure"
+                  d="M778 55 C760 55 760 80 742 80"
+                  marker-end="url(#arrow)"
+                />
+                <path
+                  class="edgeline"
+                  data-e="sanity-app"
+                  d="M800 82 C800 200 790 290 742 290"
+                  marker-end="url(#arrow)"
+                />
+                <path
+                  class="edgeline"
+                  data-e="auth-brochure"
+                  d="M778 185 C760 185 760 115 742 115"
+                  marker-end="url(#arrow)"
+                />
+                <path
+                  class="edgeline"
+                  data-e="auth-app"
+                  d="M778 215 C760 215 760 320 742 320"
+                  marker-end="url(#arrow)"
+                />
+                <path
+                  class="edgeline"
+                  data-e="ecom-app"
+                  d="M778 345 H744"
+                  marker-end="url(#arrow)"
+                />
+
+                <g class="node box" data-n="browser">
+                  <rect x="20" y="158" width="170" height="84" rx="8" />
+                  <text class="t" x="34" y="190">Customer's browser</text>
+                  <text class="s" x="34" y="212">gatlinburgskypark.com</text>
+                  <text class="s" x="34" y="228">one address bar</text>
+                </g>
+                <g class="node box edge" data-n="edge">
+                  <rect x="260" y="118" width="200" height="164" rx="8" />
+                  <text class="t" x="276" y="148">Edge routing</text>
+                  <text class="s" x="276" y="168">Front Door in production</text>
+                  <text class="s" x="276" y="184">local proxy :8080 in POC</text>
+                  <text class="s" x="276" y="214">/shop/* → new app</text>
+                  <text class="s" x="276" y="230">/account/* → new app</text>
+                  <text class="s" x="276" y="246">everything else</text>
+                  <text class="s" x="276" y="262">→ brochure site</text>
+                </g>
+                <g class="node box brochure" data-n="brochure">
+                  <rect x="540" y="50" width="200" height="90" rx="8" />
+                  <text class="t" x="556" y="80">Brochure Site</text>
+                  <text class="s" x="556" y="100">Next.js · existing</text>
+                  <text class="s" x="556" y="116">unchanged code</text>
+                </g>
+                <g class="node box app" data-n="app">
+                  <rect x="540" y="260" width="200" height="100" rx="8" />
+                  <text class="t" x="556" y="290">Account + Ecomm</text>
+                  <text class="t" x="556" y="308">Frontend</text>
+                  <text class="s" x="556" y="328">Next.js · TypeScript</text>
+                  <text class="s" x="556" y="344">/shop · /account</text>
+                </g>
+                <g class="node box" data-n="sanity">
+                  <rect x="780" y="28" width="100" height="54" rx="8" />
+                  <text class="t" x="794" y="52">Sanity</text>
+                  <text class="s" x="794" y="70">nav · footer</text>
+                </g>
+                <g class="node box" data-n="auth">
+                  <rect x="780" y="168" width="100" height="64" rx="8" />
+                  <text class="t" x="794" y="194">Auth0</text>
+                  <text class="s" x="794" y="212">one session</text>
+                </g>
+                <g class="node box" data-n="ecom">
+                  <rect x="780" y="318" width="100" height="58" rx="8" />
+                  <text class="t" x="794" y="342">Axess</text>
+                  <text class="s" x="794" y="360">sample in POC</text>
+                </g>
+              </svg>
+            </div>
+            <div class="legend">
+              <span><i class="sw b"></i>Brochure site</span>
+              <span><i class="sw a"></i>New app</span>
+              <span><i class="sw e"></i>Edge (one domain)</span>
+            </div>
+          </div>
+
+          <div style="display: flex; flex-direction: column; gap: 12px; min-width: 0">
+            <div class="controls">
+              <button type="button" id="prev">Previous</button>
+              <button type="button" id="next">Next</button>
+              <button type="button" id="all">Show everything</button>
+            </div>
+            <ol class="steps" id="steps"></ol>
+          </div>
+        </div>
+      </section>
+
+      <section aria-labelledby="h-seams">
+        <h2 id="h-seams">The seams, and how each one is closed</h2>
+        <div class="seams">
+          <div class="seam">
+            <h3>Links into the shop</h3>
+            <p class="q">"Our Sanity pages link to Aspenware."</p>
+            <p>
+              Those links become relative <code>/shop/...</code> paths, a one-time content change.
+              The POC previews it by rewriting links on the fly, so Sanity is not touched.
+            </p>
+          </div>
+          <div class="seam">
+            <h3>Header and footer</h3>
+            <p class="q">"Will the shop look like our site?"</p>
+            <p>
+              The new app reads the same Sanity navigation and footer documents and the same brand
+              tokens. Editors change one menu and both apps update.
+            </p>
+          </div>
+          <div class="seam">
+            <h3>Sign-in</h3>
+            <p class="q">"Do customers sign in twice?"</p>
+            <p>
+              No. One Auth0 session on one domain. Both apps read it through the same
+              <code>/api/auth/session</code> endpoint.
+            </p>
+          </div>
+          <div class="seam">
+            <h3>Moving between apps</h3>
+            <p class="q">"Is it seamless?"</p>
+            <p>
+              Inside each app, pages switch instantly. Crossing between apps is a full page load.
+              The edge makes sure the browser does that instead of getting stuck.
+            </p>
+          </div>
+          <div class="seam">
+            <h3>Old bookmarks and emails</h3>
+            <p class="q">"What happens to shop.site.com links?"</p>
+            <p>
+              Permanent redirects to the matching <code>/shop/...</code> or
+              <code>/account</code> page, product paths included.
+            </p>
+          </div>
+          <div class="seam">
+            <h3>Files that could collide</h3>
+            <p class="q">Behind the scenes</p>
+            <p>
+              Both apps are Next.js. The new app serves its files under its own prefix,
+              <code>/switchback-assets</code>, so neither app loads the other's code.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section aria-labelledby="h-out">
+        <h2 id="h-out">Not covered by the POC</h2>
+        <ul class="out">
+          <li>Analytics and consent continuity (GTM, Osano) across both apps</li>
+          <li>Site search covering both apps</li>
+          <li>Sitemaps and canonical URLs for the new pages</li>
+          <li>Moving from Aspenware's Auth0 tenant to Boyne's</li>
+          <li>A live cart count in the brochure header</li>
+          <li>Checkout and payment (R1 scope, on Axess)</li>
+        </ul>
+      </section>
+
+      <footer>
+        Prepared by Codal for the Boyne integration discussion. All prices, products and orders
+        shown in the POC are sample data.
+      </footer>
+    </div>
+
+    <script>
+      const STEPS = [
+        {
+          title: "Brochure home",
+          who: "Brochure site",
+          cls: "",
+          see: "The Gatlinburg home page, exactly as it is today.",
+          how: "The edge sends / to the brochure site, which renders it from Sanity.",
+          n: ["browser", "edge", "brochure", "sanity"],
+          e: ["browser-edge", "edge-brochure", "sanity-brochure"],
+        },
+        {
+          title: "Tickets page",
+          who: "Brochure site",
+          cls: "",
+          see: '"Buy" buttons now point to /shop/... on the same domain.',
+          how: "In production the Sanity links are edited once. The POC rewrites them as the page passes through the edge.",
+          n: ["browser", "edge", "brochure", "sanity"],
+          e: ["browser-edge", "edge-brochure", "sanity-brochure"],
+        },
+        {
+          title: "Product page",
+          who: "New app",
+          cls: "app",
+          see: "Same header, menus and footer. Same domain in the address bar.",
+          how: "/shop/* goes to the new app. It draws the header and footer from the same Sanity documents and the product from the catalogue (sample data in the POC).",
+          n: ["browser", "edge", "app", "sanity", "ecom"],
+          e: ["browser-edge", "edge-app", "sanity-app", "ecom-app"],
+        },
+        {
+          title: "Add to cart",
+          who: "New app",
+          cls: "app",
+          see: "The cart count in the header goes up.",
+          how: "The new app owns the cart. In R1 it is backed by Axess through the Boyne API.",
+          n: ["browser", "edge", "app", "ecom"],
+          e: ["browser-edge", "edge-app", "ecom-app"],
+        },
+        {
+          title: "Sign in",
+          who: "New app + Auth0",
+          cls: "app",
+          see: "Sign in, then land back on the cart, signed in.",
+          how: "One Auth0 login. The session cookie belongs to the domain, so both apps can see it.",
+          n: ["browser", "edge", "app", "auth"],
+          e: ["browser-edge", "edge-app", "auth-app"],
+        },
+        {
+          title: "My Account",
+          who: "New app",
+          cls: "app",
+          see: "Name from the session, plus orders and passes.",
+          how: "/account/* goes to the new app, which reads the Auth0 session and account data (sample data in the POC).",
+          n: ["browser", "edge", "app", "auth", "ecom"],
+          e: ["browser-edge", "edge-app", "auth-app", "ecom-app"],
+        },
+        {
+          title: "Back to a brochure page",
+          who: "Brochure site",
+          cls: "",
+          see: "Click Plan Your Visit, then Parking. Still signed in, same header.",
+          how: "The edge sends the page back to the brochure site, which reads the same Auth0 session. Crossing apps is a full page load.",
+          n: ["browser", "edge", "brochure", "sanity", "auth"],
+          e: ["browser-edge", "edge-brochure", "sanity-brochure", "auth-brochure"],
+        },
+        {
+          title: "Turn on the ribbon",
+          who: "Edge",
+          cls: "edge",
+          see: "Shift+R labels every page with the system that served it.",
+          how: "Two systems the whole time. The customer never sees the seam; the ribbon only exists for the demo.",
+          n: ["browser", "edge", "brochure", "app", "sanity", "auth", "ecom"],
+          e: [
+            "browser-edge",
+            "edge-brochure",
+            "edge-app",
+            "sanity-brochure",
+            "sanity-app",
+            "auth-brochure",
+            "auth-app",
+            "ecom-app",
+          ],
+        },
+        {
+          title: "Old shop link",
+          who: "Edge",
+          cls: "edge",
+          see: "A bookmarked shop.site.com product link opens the same product under /shop.",
+          how: "The edge answers retired hostnames with a permanent redirect (301), mapping Aspenware product paths to the new ones.",
+          n: ["browser", "edge"],
+          e: ["browser-edge"],
+        },
+      ];
+
+      const list = document.getElementById("steps");
+      const svg = document.getElementById("map");
+      let current = 0;
+
+      STEPS.forEach((s, i) => {
+        const li = document.createElement("li");
+        li.className = "step";
+        li.innerHTML = `<button type="button" id="step-${i}" aria-pressed="false">
+      <span class="num">${String(i + 1).padStart(2, "0")}</span>
+      <span class="title"></span>
+      <span class="tag ${s.cls}"></span>
+      <span class="detail"><strong>Customer sees:</strong> <span class="see"></span><br><strong>Underneath:</strong> <span class="how"></span></span>
+    </button>`;
+        li.querySelector(".title").textContent = s.title;
+        li.querySelector(".tag").textContent = s.who;
+        li.querySelector(".see").textContent = s.see;
+        li.querySelector(".how").textContent = s.how;
+        li.querySelector("button").addEventListener("click", () => select(i));
+        list.appendChild(li);
+      });
+
+      function select(i) {
+        current = i;
+        svg.classList.add("focused");
+        const s = STEPS[i];
+        svg
+          .querySelectorAll("[data-n]")
+          .forEach((el) => el.classList.toggle("on", s.n.includes(el.dataset.n)));
+        svg
+          .querySelectorAll("[data-e]")
+          .forEach((el) => el.classList.toggle("on", s.e.includes(el.dataset.e)));
+        list
+          .querySelectorAll("button")
+          .forEach((b, j) => b.setAttribute("aria-pressed", String(j === i)));
+      }
+      function showAll() {
+        svg.classList.remove("focused");
+        svg.querySelectorAll(".on").forEach((el) => el.classList.remove("on"));
+        list.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", "false"));
+      }
+      document
+        .getElementById("next")
+        .addEventListener("click", () => select((current + 1) % STEPS.length));
+      document
+        .getElementById("prev")
+        .addEventListener("click", () => select((current - 1 + STEPS.length) % STEPS.length));
+      document.getElementById("all").addEventListener("click", showAll);
+      select(0);
+    </script>
+  </body>
+</html>
