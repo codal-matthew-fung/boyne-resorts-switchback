@@ -383,17 +383,17 @@
     "shadow-inverse-strong": "#ffffff1f"
   },
   "typography": {
-    "fontDisplay": "\"Parisine Office Std\", sans-serif",
-    "fontHeading": "\"Parisine Office Std\", sans-serif",
-    "fontSubheading": "\"DIN 2014\", sans-serif",
-    "fontBody": "\"DIN 2014\", sans-serif",
-    "fontCaption": "\"DIN 2014\", sans-serif",
-    "fontLink": "\"DIN 2014\", sans-serif",
-    "fontButton": "\"Parisine Office Std\", sans-serif",
-    "fontNavigation": "\"DIN 2014\", sans-serif",
-    "fontBadge": "\"DIN 2014\", sans-serif",
-    "fontEyebrow": "\"Parisine Office Std\", sans-serif",
-    "fontFormLabel": "\"DIN 2014\", sans-serif"
+    "fontDisplay": "parisine-office-std, \"Parisine Office Std\", sans-serif",
+    "fontHeading": "parisine-office-std, \"Parisine Office Std\", sans-serif",
+    "fontSubheading": "din-2014, \"DIN 2014\", sans-serif",
+    "fontBody": "din-2014, \"DIN 2014\", sans-serif",
+    "fontCaption": "din-2014, \"DIN 2014\", sans-serif",
+    "fontLink": "din-2014, \"DIN 2014\", sans-serif",
+    "fontButton": "parisine-office-std, \"Parisine Office Std\", sans-serif",
+    "fontNavigation": "parisine-office-std, \"Parisine Office Std\", sans-serif",
+    "fontBadge": "din-2014, \"DIN 2014\", sans-serif",
+    "fontEyebrow": "parisine-office-std, \"Parisine Office Std\", sans-serif",
+    "fontFormLabel": "din-2014, \"DIN 2014\", sans-serif"
   },
   "fontWeight": {
     "display": "400",
