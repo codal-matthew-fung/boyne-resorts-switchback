@@ -31,6 +31,18 @@ A visual walkthrough of the flow (routing diagram, demo steps and seams) is in
 
 The "Served by" ribbon is hidden by default. Turn it on with Shift+R or `?ribbon=1`.
 
+### Hand-off toggle
+
+The edge routing follows the proposal's per-environment hand-off toggle, set when the POC starts:
+
+- `npm run poc` (or `HANDOFF=new`): the hand-off is on. Brochure links go to `/shop/...`, and
+  `/shop` and `/account` are served by the new app.
+- `HANDOFF=aspenware npm run poc`: the hand-off is off, which is today's behaviour and the
+  rollback state. Brochure links stay on Aspenware, `/shop/...` redirects to the matching
+  Aspenware page, and `/account` redirects to the brochure site's `/myaccount`.
+
+The ribbon shows which state is active. Details are in `poc-proxy/README.md`.
+
 ## Demo script (about 5 minutes)
 
 1. **Brochure home** (`/`). "This is today's site, unchanged, served by the existing app."
@@ -56,6 +68,7 @@ Say up front: moving between the two apps is a full page load. Inside each app, 
 | Cross-app navigation rule (see `poc-proxy/README.md`) | The same rule at the edge, or plain `<a>` links for every cross-app link                                          |
 | `assetPrefix: "/switchback-assets"`                   | Same, so the two apps' `/_next` files never collide                                                               |
 | `shop.localhost` / `account.localhost` redirects      | One redirect rule per retired hostname                                                                            |
+| `HANDOFF` at proxy start-up                           | The per-environment hand-off toggle: one edge routing rule per environment, flipped to roll out or roll back      |
 
 ## Not covered
 

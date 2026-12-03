@@ -17,6 +17,20 @@ PORT=8080 LEGACY_ORIGIN=http://localhost:3000 APP_ORIGIN=http://localhost:3100 n
 node --test 'poc-proxy/test/*.test.mjs'   # unit tests (Node 22 needs the glob, not the folder)
 ```
 
+## Hand-off toggle
+
+`HANDOFF` is the per-environment hand-off toggle from the R1 proposal. It is read once at
+start-up; restart the proxy to change it.
+
+| `HANDOFF`         | Brochure "Buy" and cart links | `/shop/*`                          | `/account/*`                 | `shop.` / `account.` hosts     |
+| ----------------- | ----------------------------- | ---------------------------------- | ---------------------------- | ------------------------------ |
+| `new` (default)   | Rewritten to `/shop/...`      | New app                            | New app                      | 301 to `/shop/...`, `/account` |
+| `aspenware` (off) | Left pointing at Aspenware    | 302 to the matching Aspenware page | 302 to brochure `/myaccount` | 302 to Aspenware, `/myaccount` |
+
+`aspenware` is today's behaviour and the rollback state. Its redirects are temporary (302) so
+browsers do not remember them after the toggle flips. The ribbon shows the current state. In
+production this is one routing rule at the edge per environment.
+
 ## Routing
 
 | Request                                                              | Goes to                                                 |

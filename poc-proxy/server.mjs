@@ -10,13 +10,16 @@ import { routeFor, hostRedirect, isCrossAppRsc } from "./routing.mjs";
 import { rewriteHtml, rewriteRscBody, rewriteLocation } from "./rewrite.mjs";
 import { authResponse, parseCookies } from "./auth.mjs";
 import { ribbonPreference, injectRibbon } from "./ribbon.mjs";
+import { parseHandoff, handoffRedirect, aspenwareHostRedirect } from "./handoff.mjs";
 
 const PORT = Number(process.env.PORT || 8080);
 const LEGACY_ORIGIN = new URL(process.env.LEGACY_ORIGIN || "http://localhost:3000");
 const APP_ORIGIN = new URL(process.env.APP_ORIGIN || "http://localhost:3100");
 const UPSTREAMS = { legacy: LEGACY_ORIGIN, app: APP_ORIGIN };
 const UPSTREAM_ORIGINS = [LEGACY_ORIGIN.origin, APP_ORIGIN.origin];
-const LINK_OPTS = { legacyHosts: [LEGACY_ORIGIN.host] };
+// Per-environment hand-off toggle, read once at start-up (restart to change it).
+const HANDOFF = parseHandoff(process.env.HANDOFF);
+const LINK_OPTS = { legacyHosts: [LEGACY_ORIGIN.host], aspenware: HANDOFF === "new" };
 const MAX_AUTH_BODY = 64 * 1024;
 
 const HOP_BY_HOP = [
@@ -166,6 +169,7 @@ async function onUpstreamResponse(req, res, upRes, which, ribbon) {
         upstream: which,
         port: UPSTREAMS[which].port,
         visible: ribbon.visible,
+        handoff: HANDOFF,
       });
       out = Buffer.from(html, "utf8");
     } else {
@@ -187,12 +191,21 @@ async function onUpstreamResponse(req, res, upRes, which, ribbon) {
 
 function handleRequest(req, res) {
   const proto = req.headers["x-forwarded-proto"] || "http";
-  const redirect = hostRedirect(req.headers.host, req.url, proto);
+  // Retired hostnames: permanent when the new storefront is live, temporary (302) while the
+  // hand-off still points at Aspenware, so browsers do not remember a state that will change.
+  const redirect =
+    HANDOFF === "new"
+      ? hostRedirect(req.headers.host, req.url, proto)
+      : aspenwareHostRedirect(req.headers.host, req.url, proto);
   if (redirect) {
     req.resume();
     return send(
       res,
-      { status: 301, headers: { location: redirect, "cache-control": "no-store" }, body: "" },
+      {
+        status: HANDOFF === "new" ? 301 : 302,
+        headers: { location: redirect, "cache-control": "no-store" },
+        body: "",
+      },
       "proxy",
       null,
     );
@@ -201,6 +214,29 @@ function handleRequest(req, res) {
   const ribbon = ribbonPreference(url.searchParams, parseCookies(req.headers.cookie));
   const which = routeFor(req.url, { referer: req.headers.referer });
   if (which === "auth") return handleAuth(req, res, ribbon);
+  const handoffTarget = handoffRedirect(req.url, HANDOFF);
+  if (handoffTarget) {
+    req.resume();
+    // A client-side (RSC) navigation cannot follow a redirect off-site, so it gets a plain
+    // response and the browser loads the page in full, which then gets the redirect.
+    const isRsc = req.headers.rsc === "1" || /[?&]_rsc=/.test(req.url);
+    return send(
+      res,
+      isRsc
+        ? {
+            status: 200,
+            headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "no-store" },
+            body: "Hand-off is off: load the full page.\n",
+          }
+        : {
+            status: 302,
+            headers: { location: handoffTarget, "cache-control": "no-store" },
+            body: "",
+          },
+      "proxy",
+      null,
+    );
+  }
   if (isCrossAppRsc(req.url, req.headers)) {
     // Not an RSC payload, so the calling app's router does a full page load instead.
     req.resume();
@@ -272,6 +308,6 @@ const server = http.createServer((req, res) => {
 server.on("upgrade", handleUpgrade);
 server.listen(PORT, () => {
   console.log(
-    `POC proxy on http://localhost:${PORT}  legacy=${LEGACY_ORIGIN.origin}  app=${APP_ORIGIN.origin}`,
+    `POC proxy on http://localhost:${PORT}  legacy=${LEGACY_ORIGIN.origin}  app=${APP_ORIGIN.origin}  hand-off=${HANDOFF}`,
   );
 });

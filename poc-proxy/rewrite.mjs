@@ -59,12 +59,15 @@ export function aspenwarePathToShop(pathAndQuery = "/") {
  * `{ start, end, text }` (offsets into `text`).
  *
  * @param {string} text
- * @param {{ legacyHosts?: string[] }} [opts] hosts whose absolute URLs become relative
+ * @param {{ legacyHosts?: string[], aspenware?: boolean }} [opts] hosts whose absolute URLs
+ *   become relative; `aspenware: false` leaves Aspenware links alone (hand-off toggle off)
  */
-export function findLinkEdits(text, { legacyHosts = ["localhost:3000"] } = {}) {
+export function findLinkEdits(text, { legacyHosts = ["localhost:3000"], aspenware = true } = {}) {
   const edits = [];
-  for (const m of text.matchAll(aspenwareRegExp())) {
-    edits.push({ start: m.index, end: m.index + m[0].length, text: aspenwarePathToShop(m[1]) });
+  if (aspenware) {
+    for (const m of text.matchAll(aspenwareRegExp())) {
+      edits.push({ start: m.index, end: m.index + m[0].length, text: aspenwarePathToShop(m[1]) });
+    }
   }
   for (const host of legacyHosts) {
     for (const m of text.matchAll(originRegExp(host))) {

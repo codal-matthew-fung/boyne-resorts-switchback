@@ -29,8 +29,11 @@ function escapeHtml(s) {
 }
 
 /** Markup for the ribbon (inline styles + a tiny Shift+R toggle script). */
-export function ribbonHtml({ upstream, port, visible }) {
-  const label = `${LABELS[upstream] || upstream} · port ${port}`;
+export function ribbonHtml({ upstream, port, visible, handoff }) {
+  const handoffLabel = handoff
+    ? ` · hand-off: ${handoff === "aspenware" ? "Aspenware" : "new storefront"}`
+    : "";
+  const label = `${LABELS[upstream] || upstream} · port ${port}${handoffLabel}`;
   const style = [
     `display:${visible ? "block" : "none"}`,
     "position:fixed",
