@@ -39,6 +39,8 @@ function forwardedHeaders(req, upstream) {
   headers["x-forwarded-host"] = req.headers["x-forwarded-host"] || clientHost;
   headers["x-forwarded-proto"] = req.headers["x-forwarded-proto"] || "http";
   headers["x-forwarded-port"] = req.headers["x-forwarded-port"] || clientHost.split(":")[1] || "80";
+  // Lets the new app tell an edge request from a direct visit (Next dev adds x-forwarded-* itself).
+  headers["x-poc-edge"] = "1";
   const xff = req.headers["x-forwarded-for"];
   const ip = req.socket.remoteAddress || "";
   headers["x-forwarded-for"] = xff ? `${xff}, ${ip}` : ip;

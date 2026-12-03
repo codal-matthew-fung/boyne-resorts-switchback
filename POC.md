@@ -20,7 +20,8 @@ FigJam board: one `site.com`, fed by Auth0 (Boyne), Sanity and the ecommerce pla
 
 1. Start the brochure site from its own repo on `http://localhost:3000` (Gatlinburg, `RESORT=ga`).
 2. In this repo: `nvm use && npm install`, then `npm run poc`.
-3. Open `http://localhost:8080`.
+3. Open `http://localhost:8080`. Always use this address: it is the shared domain. Opening the new
+   app's own port (3100) redirects here, because brochure links only work through the proxy.
 
 `npm run poc` builds the Gatlinburg theme, starts the new app on port 3100 and the proxy on port 8080.
 `npm run poc:test` runs the proxy's unit tests.

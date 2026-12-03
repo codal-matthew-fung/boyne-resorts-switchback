@@ -6,6 +6,8 @@ const env = {
   ...process.env,
   NEXT_BOYNE_BRAND: process.env.NEXT_BOYNE_BRAND ?? "gatlinburg",
   NEXT_BOYNE_THEME: process.env.NEXT_BOYNE_THEME ?? "default",
+  // Direct visits to the app's own port are redirected here (see src/proxy.ts).
+  POC_PUBLIC_ORIGIN: process.env.POC_PUBLIC_ORIGIN ?? "http://localhost:8080",
 };
 
 const children = [
