@@ -192,6 +192,8 @@ Logging in posts the email and password to the Boyne API
 cookies, so browser scripts cannot read them. Server components read the session through
 `src/lib/session.ts`, which sends logged out visitors to `/login`.
 
+This Auth flow is purely to facilitate e2e testing through Playwright. The UI and the login flow is entirely placeholder/temporary and **is not** final or correct.
+
 ## Folder guide
 
 ```
