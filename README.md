@@ -172,8 +172,9 @@ npm run format:check            # fail if any file is not formatted
 npm run check                   # lint, format check, typecheck and unit tests
 ```
 
-`check` is for running the fast checks locally. A pipeline should call the scripts above as
-separate stages: static checks and unit tests first, then the build, then the browser tests.
+`check` is for running the fast checks locally. The Azure pipeline (`azure-pipelines.yml`) runs
+the same scripts in two stages: static checks and unit tests first, then the browser tests,
+which build and serve the app themselves.
 
 ## Conventions
 
