@@ -15,14 +15,13 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Boyne Theme Switcher POC",
-  description: "Brand + theme token switching proof of concept",
+  title: "Boyne Resorts",
+  description: "Boyne Resorts storefront and My Account",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
-      <head></head>
       <body className="min-h-full flex flex-col">
         {/* The login cookie is read per request, so the header streams in after the shell. */}
         <Suspense fallback={null}>
