@@ -38,7 +38,7 @@ Use Node 22. With nvm, run `nvm use`.
 ```bash
 npm install
 cp .env.example .env              # then adjust the values, see Configuration
-npx playwright install chromium   # one time, needed for browser tests and the pre-commit hook
+npx playwright install chromium   # one time, needed for browser tests
 npm run dev                       # the Next.js app
 npm run storybook                 # the component library in Storybook
 ```
@@ -147,9 +147,9 @@ Notes for writing tests:
 
 ### Before code is committed
 
-The Husky pre-commit hook runs lint-staged (ESLint and Prettier on changed files), the type
-check, the unit tests, then the browser tests. A failing step stops the commit. You need the
-Playwright browser installed once (see Getting started) or the hook fails.
+The Husky pre-commit hook runs lint-staged (ESLint and Prettier on changed files), then the
+unit tests. A failing step stops the commit. The type check and the Playwright browser and
+accessibility tests run in the Azure pipeline (`azure-pipelines.yml`) instead.
 
 ## Scripts
 
@@ -226,4 +226,4 @@ test/                        # Vitest unit tests
 - The two themes, `default` and `compact`, are working examples. Final values are still to come.
 - The pages are a skeleton: home, login and a bare account page. Account features are built
   during development.
-- No CI pipeline is configured yet. It will be added in Azure Pipelines once those are available.
+- An Azure Pipelines definition exists in `azure-pipelines.yml`.
