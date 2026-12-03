@@ -22,7 +22,9 @@
     "storybook": "storybook dev -p 6006",
     "prebuild-storybook": "npm run build-theme-storybook",
     "build-storybook": "storybook build",
-    "prepare": "husky"
+    "prepare": "husky",
+    "poc": "NEXT_BOYNE_BRAND=${NEXT_BOYNE_BRAND:-gatlinburg} npm run build-theme && node poc-proxy/start.mjs",
+    "poc:test": "node --test 'poc-proxy/test/*.test.mjs'"
   },
   "lint-staged": {
     "*.{js,jsx,ts,tsx,mjs}": [

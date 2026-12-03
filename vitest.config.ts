@@ -13,8 +13,8 @@ export default defineConfig({
     environment: "jsdom",
     setupFiles: ["./vitest.setup.ts"],
     globals: true,
-    // Playwright specs run under `npm run test:e2e`, not Vitest.
-    exclude: [...configDefaults.exclude, "e2e/**"],
+    // Playwright specs run under `npm run test:e2e`, not Vitest. The POC proxy uses node:test.
+    exclude: [...configDefaults.exclude, "e2e/**", "poc-proxy/**"],
     coverage: {
       provider: "v8",
       reporter: ["text", "html"],
