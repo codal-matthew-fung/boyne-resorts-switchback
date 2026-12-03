@@ -192,6 +192,15 @@ Logging in posts the email and password to the Boyne API
 cookies, so browser scripts cannot read them. Server components read the session through
 `src/lib/session.ts`, which sends logged out visitors to `/login`.
 
+**Parked: Auth0.** This app is reached by redirect from another app, not as the whole storefront.
+The Axess login above is the live flow, and it was built to demonstrate the e2e testing setup.
+Auth0 is meant only to tell whether the current session is valid. That code is in place but
+commented out, because Auth0 is not set up or confirmed yet. Look for `PARKED` in:
+`src/auth.ts`, `src/types/next-auth.d.ts`, `src/app/login/auth0-route.parked.ts`,
+`src/app/api/auth/[...nextauth]/route.parked.ts`, `src/lib/session.ts`,
+`src/app/logout/actions.ts`, `e2e/helpers/session.ts`, `e2e/*.spec.ts`, `playwright.config.ts`
+and `.env.example`. The `next-auth` dependency stays in `package.json` for now.
+
 ## Folder guide
 
 ```
