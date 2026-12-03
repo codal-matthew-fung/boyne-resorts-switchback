@@ -19,3 +19,14 @@ test("log in link opens the login form", async ({ page }) => {
   await expect(page.getByLabel("Email")).toBeVisible();
   await expect(page.getByLabel("Password")).toBeVisible();
 });
+
+// PARKED: Auth0 variants of the tests above. Not run, since Auth0 is not set up or confirmed yet.
+// Auth0 will only be used to tell whether the session is valid. Restore these, and the Auth0
+// signIn helper in e2e/helpers/session.ts, when it is enabled.
+//
+// test("log in link starts the Auth0 login", async ({ page }) => {
+//   await page.goto("/");
+//
+//   // Auth0 is not reachable in tests, so check the link target instead of following it.
+//   await expect(page.getByRole("link", { name: "Log in" })).toHaveAttribute("href", "/login");
+// });

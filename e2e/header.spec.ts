@@ -56,3 +56,33 @@ test("account page sends a logged out visitor to the login form", async ({ page 
   await expect(page).toHaveURL(/\/login$/);
   await expect(page.getByRole("heading", { level: 1, name: "Log in" })).toBeVisible();
 });
+
+// PARKED: Auth0 variants of the tests above. Not run, since Auth0 is not set up or confirmed yet.
+// Auth0 will only be used to tell whether the session is valid. Restore these, and the Auth0
+// signIn helper in e2e/helpers/session.ts, when it is enabled.
+//
+// test("Log out clears the session and ends the Auth0 session", async ({ context, page }) => {
+//   // Auth0 is not reachable in tests, so answer its logout URL with a stub page.
+//   await page.route("https://e2e.invalid/**", (route) =>
+//     route.fulfill({ contentType: "text/html", body: "<h1>Auth0 logout</h1>" }),
+//   );
+//   await page.goto("/");
+//
+//   await page.getByRole("button", { name: "Log out" }).click();
+//
+//   await expect(page).toHaveURL(/^https:\/\/e2e\.invalid\/v2\/logout\?client_id=e2e-client-id/);
+//   expect((await context.cookies()).map((cookie) => cookie.name)).not.toContain(
+//     "authjs.session-token",
+//   );
+// });
+//
+// test("account page sends a logged out visitor to login", async ({ page }) => {
+//   // Stub the login route, which would otherwise continue on to Auth0.
+//   await page.route("**/login?**", (route) =>
+//     route.fulfill({ contentType: "text/html", body: "<h1>Login</h1>" }),
+//   );
+//
+//   await page.goto("/account");
+//
+//   await expect(page).toHaveURL(/\/login\?redirect=%2Faccount$/);
+// });

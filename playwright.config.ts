@@ -25,3 +25,20 @@ export default defineConfig({
     timeout: 300_000,
   },
 });
+
+// PARKED: Auth0 variants of the tests above. Not run, since Auth0 is not set up or confirmed yet.
+// Auth0 will only be used to tell whether the session is valid. Restore these, and the Auth0
+// signIn helper in e2e/helpers/session.ts, when it is enabled.
+//
+// import { E2E_AUTH_SECRET } from "./e2e/helpers/session";
+//
+// // In webServer, after `timeout`:
+// // Auth0 is not called in tests. These values only let Auth.js start and accept signed cookies.
+// // env: {
+// //   AUTH_SECRET: E2E_AUTH_SECRET,
+// //   AUTH_TRUST_HOST: "true",
+// //   AUTH_URL: baseURL,
+// //   NEXT_PUBLIC_AUTH_AUTH0_ID: "e2e-client-id",
+// //   AUTH_AUTH0_SECRET: "e2e-client-secret",
+// //   NEXT_PUBLIC_AUTH_AUTH0_ISSUER: "https://e2e.invalid",
+// // },
