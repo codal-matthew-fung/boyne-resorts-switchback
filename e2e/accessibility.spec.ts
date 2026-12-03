@@ -22,8 +22,29 @@ test("login page has no accessibility violations", async ({ page }) => {
   await expectNoViolations(page);
 });
 
+for (const path of ["/shop", "/shop?category=bogus", "/shop/skylift-ripleys-combo", "/shop/cart"]) {
+  test(`${path} has no accessibility violations`, async ({ page }) => {
+    await page.goto(path);
+    await expectNoViolations(page);
+  });
+}
+
+test("sign-in page has no accessibility violations", async ({ page }) => {
+  await page.goto("/account/sign-in?callbackUrl=%2Fshop");
+  await expectNoViolations(page);
+});
+
 test("account page has no accessibility violations", async ({ context, page }) => {
+  // Reads the session from the stub in e2e/helpers/session-stub.mjs (see playwright.config.ts).
   await signIn(context);
   await page.goto("/account");
+  await expect(page.getByRole("heading", { level: 1, name: "Hi, Jordan" })).toBeVisible();
+  await expectNoViolations(page);
+});
+
+test("open header menus have no accessibility violations", async ({ context, page }) => {
+  await signIn(context);
+  await page.goto("/shop");
+  await page.getByRole("button", { name: /^Account menu for/ }).click();
   await expectNoViolations(page);
 });
