@@ -47,11 +47,11 @@ npm run storybook                 # the component library in Storybook
 
 Set these in `.env`. Only the first two are in `.env.example`.
 
-| Variable             | Purpose                                                                                         |
-| -------------------- | ----------------------------------------------------------------------------------------------- |
-| `NEXT_BOYNE_BRAND`   | Brand for this build, for example `boyne-resorts`. Defaults to `boyne-mountain` with a warning. |
-| `NEXT_BOYNE_THEME`   | Theme for this build, for example `compact`. Defaults to `default` with a warning.              |
-| `NEXT_APIS_BASE_URL` | Base URL of the Boyne API. Defaults to `http://127.0.0.1:3000`.                                 |
+| Variable             | Purpose                                                                                                                    |
+| -------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| `NEXT_BOYNE_BRAND`   | Brand for this build, for example `boyne-resorts`. Defaults to `boyne-mountain` with a warning.                            |
+| `NEXT_BOYNE_THEME`   | Theme for this build, for example `compact`. Defaults to `default` with a warning.                                         |
+| `NEXT_APIS_BASE_URL` | Base URL used by the placeholder login only. Defaults to `http://127.0.0.1:3000`. To be replaced by an Auth0 server route. |
 
 The brand and theme are chosen when the app is built, so each deployment serves one brand.
 
